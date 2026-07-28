@@ -1,4 +1,17 @@
 services:
+  frontend:
+    build:
+      context: .
+      args:
+        # The browser makes the API calls, so this is the backend's published
+        # host port rather than the compose service name.
+        VITE_API_URL: "http://localhost:5001"
+    container_name: modular-form-creator-frontend
+    ports:
+      # Must stay 5173 to match the backend's CORS_ORIGIN below.
+      - "5173:5173"
+    depends_on:
+      - backend
   backend:
     build: ./backend
     container_name: modular-form-creator-backend

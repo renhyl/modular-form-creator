@@ -12,6 +12,14 @@ const dirname = typeof __dirname !== 'undefined' ? __dirname : path.dirname(file
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
   plugins: [react()],
+  server: {
+    // The backend pins CORS_ORIGIN to http://localhost:5173. Vite's default is
+    // to silently fall back to the next free port, which would leave the app
+    // loading fine while every API call fails CORS. Failing to start is the
+    // clearer outcome.
+    port: 5173,
+    strictPort: true
+  },
   test: {
     projects: [{
       extends: true,
@@ -31,6 +39,18 @@ export default defineConfig({
             browser: 'chromium'
           }]
         }
+      }
+    }, {
+      // Domain logic: schemas, completeness rules and the edit-buffer reducer.
+      // Runs in node, so it needs neither a browser nor Storybook. Declared
+      // after the Storybook project because Storybook's indexer resolves story
+      // titles relative to the first project's root.
+      extends: true,
+      root: dirname,
+      test: {
+        name: 'unit',
+        environment: 'node',
+        include: ['src/**/*.test.ts']
       }
     }]
   }
